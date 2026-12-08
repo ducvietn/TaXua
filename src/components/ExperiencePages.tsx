@@ -1,5 +1,5 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Mountain, ArrowUpRight, MessageCircle } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Mountain, ArrowUpRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { content } from '../lib/content';
 import type { Language } from '../lib/content';
@@ -8,12 +8,6 @@ import { products, money } from '../lib/checkout';
 import { getTours } from '../lib/api';
 import BookingForm from './BookingForm';
 import Checkout from './Checkout';
-
-export function QuickContact({language}:{language:Language}) {
- const {pathname}=useLocation();
- if(pathname==='/admin'||pathname==='/shop')return null;
- return <Link className="quick-contact" to="/shop#contact"><MessageCircle size={20} aria-hidden="true"/><span>{language==='vi'?'Tư vấn nhanh':'Ask a question'}</span></Link>;
-}
 
 export function SiteLinks({language:lang}:{language:Language}) { const en=lang==='en';return <nav className="site-links" aria-label={en?'Explore the website':'Khám phá website'}>{[['/',en?'Home':'Trang chủ'],['/journey',en?'The journey':'Hành trình'],['/makers',en?'Makers & stories':'Nghệ nhân'],['/booking',en?'Booking & pricing':'Đặt tour & giá'],['/shop',en?'Craft shop & contact':'Cửa hàng & liên hệ']].map(([url,label])=><Link key={url} to={url}>{label}</Link>)}</nav>; }
 export default function ExperiencePages({page,language:lang,setLanguage}:{page:'journey'|'makers'|'booking'|'shop';language:Language;setLanguage:(l:Language)=>void}) {

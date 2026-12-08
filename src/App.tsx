@@ -9,7 +9,8 @@ import { content, image } from './lib/content';
 import { proposal } from './lib/proposal';
 import type { Language } from './lib/content';
 import BookingForm from './components/BookingForm';
-import ExperiencePages, { SiteLinks, Media, QuickContact } from './components/ExperiencePages';
+import Consultation from './components/Consultation';
+import ExperiencePages, { SiteLinks, Media } from './components/ExperiencePages';
 const Admin = lazy(() => import('./components/Admin'));
 const languageStorageKey = 'hang-dong-language';
 const detailIcons = [Clock, Users, Leaf, ShieldCheck];
@@ -131,5 +132,5 @@ export default function App() {
   }
   description.content = c.description;
  }, [language, c.title, c.description]);
- return <MotionConfig reducedMotion="user"><BrowserRouter><RoutePosition/><Routes><Route path="/" element={<Home language={language} setLanguage={setLanguage}/>}/>{(['journey','makers','booking','shop'] as const).map(page=><Route key={page} path={`/${page}`} element={<ExperiencePages page={page} language={language} setLanguage={setLanguage}/>}/>)}<Route path="/admin" element={<Suspense fallback={<p className="section" role="status">{c.loadingAdmin}</p>}><Admin/></Suspense>}/><Route path="*" element={<main className="section"><h1>{c.notFound}</h1><Link to="/">{c.home}</Link></main>}/></Routes><QuickContact language={language}/></BrowserRouter></MotionConfig>;
+ return <MotionConfig reducedMotion="user"><BrowserRouter><RoutePosition/><Routes><Route path="/" element={<Home language={language} setLanguage={setLanguage}/>}/>{(['journey','makers','booking','shop'] as const).map(page=><Route key={page} path={`/${page}`} element={<ExperiencePages page={page} language={language} setLanguage={setLanguage}/>}/>)}<Route path="/admin" element={<Suspense fallback={<p className="section" role="status">{c.loadingAdmin}</p>}><Admin/></Suspense>}/><Route path="*" element={<main className="section"><h1>{c.notFound}</h1><Link to="/">{c.home}</Link></main>}/></Routes><Consultation language={language}/></BrowserRouter></MotionConfig>;
 }

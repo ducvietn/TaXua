@@ -142,5 +142,53 @@ begin
 end; $$;
 revoke all on function public.submit_demo_order(jsonb) from public;
 grant execute on function public.submit_demo_order(jsonb) to anon,authenticated;
+-- Two-way visitor consultation. The unguessable visitor secret is stored only as a hash.
+create table if not exists public.consultations (
+ id uuid primary key default gen_random_uuid(), token_hash text unique not null,
+ name text not null, email text not null, created_at timestamptz not null default now()
+);
+create table if not exists public.consultation_messages (
+ id bigint generated always as identity primary key,
+ conversation_id uuid not null references public.consultations(id) on delete cascade,
+ sender text not null check(sender in ('visitor','admin')),
+ body text not null check(char_length(trim(body)) between 1 and 2000),
+ created_at timestamptz not null default now()
+);
+alter table public.consultations enable row level security;
+alter table public.consultation_messages enable row level security;
+drop policy if exists "Admins read consultations" on public.consultations;
+create policy "Admins read consultations" on public.consultations for select to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins read messages" on public.consultation_messages;
+create policy "Admins read messages" on public.consultation_messages for select to authenticated using ((auth.jwt()->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins reply" on public.consultation_messages;
+create policy "Admins reply" on public.consultation_messages for insert to authenticated with check ((auth.jwt()->'app_metadata'->>'role')='admin' and sender='admin');
+create or replace function public.consultation_visit(p_token text,p_action text,p_body text default '',p_name text default '',p_email text default '')
+returns jsonb language plpgsql security definer set search_path=public,extensions as $$
+declare cid uuid; hashed text;
+begin
+ if p_token is null or p_token !~ '^[a-f0-9-]{72}$' or p_action is null or p_action not in ('start','read','send') then raise exception 'Invalid request'; end if;
+ hashed := encode(digest(p_token,'sha256'),'hex');
+ select id into cid from public.consultations where token_hash=hashed;
+ if p_action='start' then
+  if p_name is null or char_length(trim(p_name)) not between 2 and 120 or p_email is null or char_length(p_email)>200 or p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then raise exception 'Invalid contact'; end if;
+  if cid is null then
+   insert into public.consultations(token_hash,name,email) values(hashed,trim(p_name),lower(trim(p_email))) returning id into cid;
+  end if;
+ end if;
+ if cid is null then raise exception 'Conversation unavailable'; end if;
+ if p_action in ('start','send') then
+  -- Lock the thread while checking the visitor send limit.
+  perform 1 from public.consultations where id=cid for update;
+  if p_body is null or char_length(trim(p_body)) not between 1 and 2000 then raise exception 'Invalid message'; end if;
+  if (select count(*) from public.consultation_messages where conversation_id=cid and sender='visitor' and created_at>now()-interval '1 minute')>=10 then raise exception 'Please wait before sending again'; end if;
+  insert into public.consultation_messages(conversation_id,sender,body) values(cid,'visitor',trim(p_body));
+ end if;
+ return coalesce((select jsonb_agg(row_to_json(m) order by m.id) from (select id,body,sender,created_at from public.consultation_messages where conversation_id=cid order by id desc limit 200) m),'[]'::jsonb);
+end; $$;
+revoke all on function public.consultation_visit(text,text,text,text,text) from public;
+grant execute on function public.consultation_visit(text,text,text,text,text) to anon,authenticated;
+grant select on public.consultations,public.consultation_messages to authenticated;
+grant insert on public.consultation_messages to authenticated;
+grant usage,select on sequence public.consultation_messages_id_seq to authenticated;
 notify pgrst, 'reload schema';
 commit;
