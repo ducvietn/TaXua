@@ -28,16 +28,25 @@ const copy = {
   success: 'Your enquiry has been received.', reference: 'Enquiry reference', clarification: 'This is a consultation request, not a booking confirmation or payment.', another: 'Send another enquiry',
  },
 };
+const enquiryCopy = {
+ vi: { guests: 'Số khách dự kiến', guestsError: 'Nhập số khách từ 1 đến 100; quy mô thực tế cần xác nhận.', tripType: 'Hình thức tham gia', types: ['Hành trình tiêu chuẩn', 'Nhóm riêng / workshop mở rộng', 'Nhóm học tập / tổ chức'], notes: 'Điều bạn muốn trao đổi (không bắt buộc)', notesHint: 'Ví dụ: ngày đi cụ thể, ngôn ngữ phiên dịch, yêu cầu bữa ăn hoặc hỗ trợ tiếp cận. Không gửi giấy tờ hay thông tin thanh toán.', notesError: 'Ghi chú tối đa 1.500 ký tự.' },
+ en: { guests: 'Expected number of guests', guestsError: 'Enter 1–100 guests; actual group size needs confirmation.', tripType: 'Journey format', types: ['Standard journey', 'Private group / extended workshop', 'Educational / organisational group'], notes: 'Anything you would like to discuss (optional)', notesHint: 'For example: specific dates, interpretation language, meal or accessibility requests. Do not send identity documents or payment information.', notesError: 'Notes must be 1,500 characters or fewer.' }
+};
+const tripTypes = ['standard', 'private', 'educational'] as const;
 const periodValues = ['undecided', 'march-may', 'june-august', 'september-november', 'december-february', 'private-flexible'] as const;
 
 export default function BookingForm({ tour, loading, error, retry, language = 'vi' }: {
  tour?: Tour; loading: boolean; error: boolean; retry: () => void; language?: 'vi' | 'en';
 }) {
  const t = copy[language];
+ const e = enquiryCopy[language];
  const schema = z.object({
   name: z.string().trim().min(2, t.nameError).max(120, t.nameError),
   email: z.string().trim().pipe(z.email(t.emailError).max(200, t.emailError)),
   date: z.enum(periodValues),
+  guests: z.number({ error: e.guestsError }).int(e.guestsError).min(1, e.guestsError).max(100, e.guestsError),
+  tripType: z.enum(tripTypes),
+  notes: z.string().trim().max(1500, e.notesError),
   consent: z.boolean().refine(Boolean, t.consentError),
  });
  type Values = z.infer<typeof schema>;
@@ -45,7 +54,7 @@ export default function BookingForm({ tour, loading, error, retry, language = 'v
  const successRef = useRef<HTMLHeadingElement>(null);
  const submissionLock = useRef(false);
  const { register, handleSubmit, formState: { errors }, reset, clearErrors } = useForm<Values>({
-  resolver: zodResolver(schema), defaultValues: { name: '', email: '', date: 'undecided', consent: false },
+  resolver: zodResolver(schema), defaultValues: { name: '', email: '', date: 'undecided', guests: 1, tripType: 'standard', notes: '', consent: false },
  });
  useEffect(() => { clearErrors(); }, [language, clearErrors]);
  useEffect(() => { if (reference) successRef.current?.focus(); }, [reference]);
@@ -74,6 +83,9 @@ export default function BookingForm({ tour, loading, error, retry, language = 'v
   <label htmlFor="booking-email">{t.email}<input id="booking-email" autoComplete="email" type="email" maxLength={200} placeholder="you@example.com" {...register('email')} aria-invalid={!!errors.email} aria-describedby={errors.email ? 'email-error' : undefined} />
    {errors.email && <span id="email-error" className="error">{errors.email.message}</span>}</label>
   <label htmlFor="booking-period">{t.period}<select id="booking-period" {...register('date')}>{periodValues.map((value, i) => <option key={value} value={value}>{t.periods[i]}</option>)}</select></label>
+  <label htmlFor="booking-guests">{e.guests}<input id="booking-guests" type="number" min={1} max={100} step={1} {...register('guests', { valueAsNumber: true })} aria-invalid={!!errors.guests} aria-describedby={errors.guests ? 'guests-error' : undefined}/>{errors.guests && <span id="guests-error" className="error">{errors.guests.message}</span>}</label>
+  <label htmlFor="booking-type">{e.tripType}<select id="booking-type" {...register('tripType')}>{tripTypes.map((value, i) => <option key={value} value={value}>{e.types[i]}</option>)}</select></label>
+  <label htmlFor="booking-notes">{e.notes}<textarea id="booking-notes" rows={4} maxLength={1500} {...register('notes')} aria-invalid={!!errors.notes} aria-describedby={`notes-hint${errors.notes ? ' notes-error' : ''}`}/><span id="notes-hint">{e.notesHint}</span>{errors.notes && <span id="notes-error" className="error">{errors.notes.message}</span>}</label>
   <label className="consent" htmlFor="booking-consent"><input id="booking-consent" type="checkbox" {...register('consent')} aria-invalid={!!errors.consent} aria-describedby={errors.consent ? 'consent-error' : undefined} /><span>{t.consent}</span></label>
   {errors.consent && <span id="consent-error" className="error">{errors.consent.message}</span>}
   {!hasSupabase && <p className="notice">{t.preview}</p>}

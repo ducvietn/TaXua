@@ -12,4 +12,7 @@ export type BookingPayload = {
   name: string;
   email: string;
   date: string;
+  guests: number;
+  tripType: 'standard' | 'private' | 'educational';
+  notes: string;
 };

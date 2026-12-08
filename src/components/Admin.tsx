@@ -5,7 +5,7 @@ import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { ArrowLeft, LockKeyhole, RefreshCw, LogOut } from 'lucide-react';
 
-type Booking = { id: string; reference: string; name: string; email: string; preferred_period: string; status: string; created_at: string };
+type Booking = { id: string; reference: string; name: string; email: string; preferred_period: string; guests: number; trip_type: string; notes: string; status: string; created_at: string };
 const statuses: Record<string, string> = { new: 'Mới', contacted: 'Đã liên hệ', confirmed: 'Đã xác nhận', cancelled: 'Đã huỷ' };
 
 export default function Admin() {
@@ -47,7 +47,7 @@ export default function Admin() {
     queryKey: ['admin-bookings', session?.user.id], enabled: !!isAdmin,
     queryFn: async () => {
       const { data, error } = await supabase!.from('bookings')
-        .select('id,reference,name,email,preferred_period,status,created_at').order('created_at', { ascending: false });
+        .select('id,reference,name,email,preferred_period,guests,trip_type,notes,status,created_at').order('created_at', { ascending: false });
       if (error) throw error;
       return data as Booking[];
     },
@@ -133,7 +133,7 @@ export default function Admin() {
         {query.isPending ? <p role="status">Đang tải…</p> : query.isError ? <p className="error" role="alert">Không tải được đăng ký. Vui lòng bấm Làm mới để thử lại.</p> : <>
           <p className="admin-count" role="status">Hiển thị {visible.length} / {bookings.length} yêu cầu tư vấn</p>
           <div className="booking-table"><table><caption className="sr-only">Danh sách yêu cầu tư vấn tour</caption><thead><tr><th scope="col">Mã / ngày gửi</th><th scope="col">Khách</th><th scope="col">Email</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr></thead>
-            <tbody>{visible.map(booking => <tr key={booking.id}><td>{booking.reference}<small className="booking-date">{new Date(booking.created_at).toLocaleString('vi-VN')}</small></td><td>{booking.name}</td><td><a href={`mailto:${booking.email}`}>{booking.email}</a></td><td>{booking.preferred_period}</td><td><select aria-label={`Trạng thái ${booking.reference}`} value={booking.status} disabled={update.isPending} onChange={e => update.mutate({ id: booking.id, status: e.target.value })}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></td></tr>)}</tbody>
+            <tbody>{visible.map(booking => <tr key={booking.id}><td>{booking.reference}<small className="booking-date">{new Date(booking.created_at).toLocaleString('vi-VN')}</small></td><td>{booking.name}</td><td><a href={`mailto:${booking.email}`}>{booking.email}</a></td><td>{booking.preferred_period}<small className="booking-date">{booking.guests} khách · {({ standard: 'Tiêu chuẩn', private: 'Nhóm riêng', educational: 'Học tập / tổ chức' } as Record<string, string>)[booking.trip_type] ?? booking.trip_type}</small>{booking.notes && <details className="enquiry-notes"><summary>Ghi chú tư vấn</summary><p>{booking.notes}</p></details>}</td><td><select aria-label={`Trạng thái ${booking.reference}`} value={booking.status} disabled={update.isPending} onChange={e => update.mutate({ id: booking.id, status: e.target.value })}>{Object.entries(statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></td></tr>)}</tbody>
           </table>{!visible.length && <div className="admin-empty"><p>{bookings.length ? 'Không tìm thấy yêu cầu phù hợp.' : 'Chưa có yêu cầu tư vấn. Yêu cầu mới sẽ xuất hiện tại đây.'}</p>{bookings.length > 0 && <button className="btn ghost" onClick={() => { setSearch(''); setStatusFilter('all'); }}>Xoá bộ lọc</button>}</div>}</div>
         </>}
         {update.isError && <p role="alert" className="error">Cập nhật thất bại. Vui lòng thử lại.</p>}

@@ -6,6 +6,7 @@ import { ArrowUpRight, ArrowDown, Mountain, Menu, X, Leaf, Clock, Users, Check, 
 import { useQuery } from '@tanstack/react-query';
 import { getTours } from './lib/api';
 import { content, image } from './lib/content';
+import { proposal } from './lib/proposal';
 import type { Language } from './lib/content';
 import BookingForm from './components/BookingForm';
 const Admin = lazy(() => import('./components/Admin'));
@@ -22,6 +23,7 @@ function initialLanguage(): Language {
 
 function Home({ language, setLanguage }: { language: Language; setLanguage: (language: Language) => void }) {
  const c = content[language];
+ const p = proposal[language];
  const [menu, setMenu] = useState(false);
  const [day, setDay] = useState(0);
  const menuButton = useRef<HTMLButtonElement>(null);
@@ -90,6 +92,9 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
    </section>
    <section className="craft section"><div className="craft-word">{c.craftWord}</div><div><p className="overline">{c.craftOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.craftTitle}</h2><p>{c.craftText}</p><div className="craft-tags">{c.craftTags.map(tag => <span key={tag}>{tag}</span>)}</div></div></section>
    <section className="section" id="details"><div className="section-head"><div><p className="overline">{c.detailsOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.detailsTitle}</h2></div></div><div className="info-grid">{c.details.map(([title, text], i) => { const Icon = detailIcons[i]; return <article key={i}><Icon size={25} aria-hidden="true"/><h3>{title}</h3><p>{text}</p></article>; })}</div></section>
+   <section className="section proposal-section" id="people" aria-labelledby="people-heading"><div className="section-head"><div><p className="overline">{p.peopleLabel}</p><h2 id="people-heading">{p.peopleTitle}</h2></div><p>{p.peopleIntro}</p></div><div className="proposal-grid">{p.people.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+   <section className="section proposal-section weather-section" id="weather" aria-labelledby="weather-heading"><div className="section-head"><div><p className="overline">{p.weatherLabel}</p><h2 id="weather-heading">{p.weatherTitle}</h2></div><p>{p.weatherIntro}</p></div><div className="proposal-grid">{p.weather.map(([title, text], i) => <article key={title}><span className="proposal-number" aria-hidden="true">0{i + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
+   <section className="section proposal-section" id="options" aria-labelledby="options-heading"><div className="section-head"><div><p className="overline">{p.offerLabel}</p><h2 id="options-heading">{p.offerTitle}</h2></div><p>{p.offerIntro}</p></div><div className="proposal-grid">{p.offers.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div><div className="price-scope"><h3>{p.priceTitle}</h3><ul>{p.priceNotes.map(note => <li key={note}>{note}</li>)}</ul><a href="#booking" className="inline-link">{p.request}<ArrowUpRight size={18} aria-hidden="true"/></a></div></section>
    <section className="booking section" id="booking"><div><p className="overline">{c.bookingOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.bookingTitle}</h2><p>{c.bookingText}</p><div className="price">{new Intl.NumberFormat(language === 'vi' ? 'vi-VN' : 'en-US', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(7100000)} <small>{c.priceUnit}</small></div><ul className="included">{c.included.map(text => <li key={text}><Check size={16} aria-hidden="true"/>{text}</li>)}</ul></div><BookingForm language={language} tour={tour.data?.[0]} loading={tour.isFetching} error={tour.isError} retry={() => { void tour.refetch(); }}/></section>
    <section className="section faq"><div><p className="overline">{c.faqOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.faqTitle}</h2></div><div>{c.faq.map(([question, answer], i) => <details key={i}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
    <p className="image-note">{c.imageNote}</p>
