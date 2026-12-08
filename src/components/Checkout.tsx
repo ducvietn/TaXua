@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { CheckCircle2, CreditCard, Download, ArrowRight } from 'lucide-react';
 import { useMutation } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import { packages, extras, products, quote, money, localDate, departureValid, downloadConfirmation, confirmationText } from '../lib/checkout';
+import { packages, extras, products, quote, money, localDate, departureValid, downloadConfirmation, confirmationText, bookingReference } from '../lib/checkout';
 import type { DemoOrder, Locale, Selection } from '../lib/checkout';
 
 export default function Checkout({ language: lang }: { language: Locale }) {
@@ -11,7 +11,7 @@ export default function Checkout({ language: lang }: { language: Locale }) {
  const [step,setStep]=useState<'details'|'payment'|'done'>('details');
  const [name,setName]=useState('');const [email,setEmail]=useState('');
  const [method,setMethod]=useState('Visa');const [error,setError]=useState('');
- const [order,setOrder]=useState<DemoOrder>();const [emailPreview,setEmailPreview]=useState(false);const [saved,setSaved]=useState(false);
+ const [order,setOrder]=useState<DemoOrder>();const [emailPreview,setEmailPreview]=useState(false);
  const lock=useRef(false);const heading=useRef<HTMLHeadingElement>(null);
  const q=quote(selection);const t=(vi:string,english:string)=>en?english:vi;
  const sync=useMutation({mutationFn: async(o:DemoOrder)=>{if(!supabase)throw new Error('Not configured');const {error}=await supabase.rpc('submit_demo_order',{p_order:o});if(error)throw error;}});
@@ -28,13 +28,13 @@ export default function Checkout({ language: lang }: { language: Locale }) {
   if(!departureValid(selection.date)){move('details');setError(t('Ngày khởi hành đã qua, vui lòng chọn lại.','The departure date has passed; please choose again.'));return;}
   lock.current=true;
   const o:DemoOrder={reference:`DEMO-${crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()}`,createdAt:new Date().toISOString(),name:name.trim(),email:email.trim(),language:lang,selection:structuredClone(selection),pricing:quote(selection),method,paymentStatus:'simulated'};
-  setOrder(o);setSaved(false);sync.mutate(o);move('done');
+  setOrder(o);sync.mutate(o);move('done');
  }
- if(step==='done'&&order)return <div className="checkout-result" role="status"><CheckCircle2 size={40} aria-hidden="true"/><p className="overline">{t('THÔNG TIN ĐẶT TOUR','BOOKING DETAILS')}</p><h2 ref={heading} tabIndex={-1}>{t('Đã hoàn tất thông tin đặt tour.','Your booking details are complete.')}</h2><p>{t('Chưa thu tiền. Lịch khởi hành và chỗ trống cần được xác nhận.','No payment collected. Departure and availability require confirmation.')}</p><strong>{order.reference}</strong><p>{order.selection.date} · {order.selection.guests} {t('khách','guests')} · {money(order.pricing.total,lang)}</p>
+ if(step==='done'&&order)return <div className="checkout-result" role="status"><CheckCircle2 size={40} aria-hidden="true"/><p className="overline">{t('THÔNG TIN ĐẶT TOUR','BOOKING DETAILS')}</p><h2 ref={heading} tabIndex={-1}>{t('Đã hoàn tất thông tin đặt tour.','Your booking details are complete.')}</h2><p>{t('Chưa thu tiền. Lịch khởi hành và chỗ trống cần được xác nhận.','No payment collected. Departure and availability require confirmation.')}</p><strong>{bookingReference(order.reference)}</strong><p>{order.selection.date} · {order.selection.guests} {t('khách','guests')} · {money(order.pricing.total,lang)}</p>
   <p className="checkout-notice">{sync.isPending?t('Đang lưu yêu cầu…','Saving your request…'):sync.isSuccess?t('Yêu cầu đã được lưu.','Your request has been saved.'):t('Chưa gửi được yêu cầu. Hãy thử lại hoặc tải thông tin để giữ bản sao.','Your request could not be sent. Try again or download a copy of your details.')}</p>
   {sync.isError&&supabase&&<button className="btn ghost" onClick={()=>sync.mutate(order)} disabled={sync.isPending}>{t('Thử đồng bộ lại','Retry sync')}</button>}
-  <div className="checkout-actions"><button className="btn" onClick={()=>downloadConfirmation(order)}><Download size={18}/>{t('Tải xác nhận & lịch trình','Download confirmation & itinerary')}</button><button className="btn ghost" onClick={()=>setEmailPreview(v=>!v)}>{t('Xem nội dung xác nhận','View confirmation')}</button><button className="btn ghost" onClick={()=>{try{sessionStorage.setItem('hang-dong-demo-order',JSON.stringify(order));setSaved(true);}catch{setError(t('Không thể lưu trên thiết bị này.','Cannot save on this device.'));}}}>{saved?t('Đã lưu trong phiên','Saved in session'):t('Lưu bản sao trong phiên','Save a copy in this session')}</button></div>
-  {emailPreview&&<div className="email-preview"><h3>{t('Nội dung xác nhận — chưa gửi email','Confirmation details — email not sent')}</h3><p>{t('Người nhận: ','To: ')}{order.email}</p><pre>{confirmationText(order)}</pre></div>}{error&&<p role="alert" className="error">{error}</p>}
+  <div className="checkout-actions"><button className="btn" onClick={()=>downloadConfirmation(order)}><Download size={18}/>{t('Tải xác nhận & lịch trình','Download confirmation & itinerary')}</button><button className="btn ghost" onClick={()=>setEmailPreview(v=>!v)}>{t('Xem nội dung xác nhận','View confirmation')}</button></div>
+  {emailPreview&&<div className="email-preview"><h3>{t('Chi tiết hành trình','Journey details')}</h3><p>{t('Người nhận: ','To: ')}{order.email}</p><pre>{confirmationText(order)}</pre></div>}{error&&<p role="alert" className="error">{error}</p>}
   <button className="text-button" onClick={()=>{lock.current=false;setOrder(undefined);sync.reset();move('details');}}>{t('Đặt chuyến đi khác','Plan another journey')}</button></div>;
  return <div className="checkout-layout"><div>
   <ol className="checkout-steps" aria-label={t('Các bước đặt tour','Booking steps')}><li aria-current={step==='details'?'step':undefined}>01 · {t('Chuyến đi','Your journey')}</li><li aria-current={step==='payment'?'step':undefined}>02 · {t('Thanh toán','Payment')}</li><li>03 · {t('Xác nhận','Confirmation')}</li></ol>
