@@ -23,7 +23,7 @@ export const proposal: Record<Language, {
    ['Thời tiết nguy hiểm', 'Theo dõi dự báo từ 3–5 ngày trước. Nếu đơn vị tổ chức huỷ vì điều kiện không an toàn, đề án quy định đổi lịch miễn phí hoặc hoàn 100% tiền cọc. Điều khoản thực tế phải được xác nhận trước khi thu tiền.']
   ],
   offerLabel: 'Chọn cách bạn muốn tham gia', offerTitle: 'Một hành trình, nhiều lời hẹn.',
-  offerIntro: 'Các hình thức dưới đây nằm trong đề án; lịch, quy mô và giá được trao đổi trước khi xác nhận. Không có phụ phí hoặc ưu đãi tự động áp dụng trên website.',
+  offerIntro: 'Các hình thức dưới đây nằm trong đề án; lịch, quy mô và giá được trao đổi trước khi xác nhận. Công cụ đặt tour demo cho phép thử gói nâng cấp, dịch vụ bổ sung và ưu đãi tự động; chưa có giao dịch thật.',
   offers: [
    ['Hành trình 3 ngày 2 đêm', 'Gói cốt lõi từ Hà Nội: nguyên liệu, tập dệt, vẽ sáp ong, nhuộm chàm và hoàn thiện một mẫu vải cá nhân. Túi, khăn hoặc bìa sách được chọn theo thời gian và khả năng hoàn thiện.'],
    ['Nhóm riêng và workshop mở rộng', 'Dành cho cặp đôi, gia đình hoặc nhóm bạn muốn lịch linh hoạt, workshop riêng, thêm thời gian trò chuyện hay sản phẩm cá nhân hoá. Phần mở rộng được báo giá riêng.'],
@@ -34,7 +34,7 @@ export const proposal: Record<Language, {
    '7.100.000đ/người là mức giá ước tính của đề án, chưa phải báo giá cho một ngày khởi hành cụ thể.',
    'Dự kiến gồm xe riêng khứ hồi Hà Nội, hai đêm homestay phòng ở chung, các bữa ăn theo lịch, workshop và nguyên vật liệu, phí nghệ nhân/chủ nhà, hướng dẫn và phiên dịch.',
    'Tắm lá, ngâm chân thảo dược, trà Shan Tuyết, phí cộng đồng và bảo hiểm du lịch nằm trong dự toán. Phạm vi bảo hiểm và dịch vụ thực tế cần xác nhận bằng báo giá; trải nghiệm bổ sung ngoài lịch được tính riêng.',
-   'Đề án gợi ý giá đặt sớm/nhóm khoảng 6.500.000đ/người; chưa có chương trình được mở bán. Website hiện chỉ nhận yêu cầu tư vấn, chưa thu cọc hoặc thanh toán trực tuyến.'
+   'Bản demo áp dụng 6.500.000đ/người khi đặt trước ít nhất 30 ngày hoặc từ 4 khách. Có mã FRIEND5 giảm 5% và RETURN10 giảm 10% tiền tour sau ưu đãi. Thanh toán hoàn toàn giả lập; không thu tiền hoặc giữ chỗ thật.'
   ], request: 'Trao đổi về chuyến đi'
  },
  en: {
@@ -53,7 +53,7 @@ export const proposal: Record<Language, {
    ['Severe weather', 'Monitor forecasts 3–5 days ahead. If the operator cancels because conditions are unsafe, the proposal offers free rescheduling or a 100% deposit refund. Final terms must be confirmed before any payment.']
   ],
   offerLabel: 'Choose how to join', offerTitle: 'Make room for your kind of journey.',
-  offerIntro: 'These formats are proposed; dates, group sizes and prices need confirmation. No extras or discounts are automatically applied on this website.',
+  offerIntro: 'These formats are proposed; dates, group sizes and prices need confirmation. The demo booking planner lets you try upgrades, extras and automatic discounts; no real transactions take place.',
   offers: [
    ['The three-day, two-night journey', 'The core itinerary from Hanoi: explore materials, try weaving, draw beeswax motifs, dye with indigo and finish a personal textile sample. A pouch, scarf or book cover depends on the time and feasible finish.'],
    ['Private groups and extended workshops', 'For couples, families and friends seeking flexible dates, private workshops, longer conversations or customised keepsakes. Extensions are quoted separately.'],
@@ -64,7 +64,7 @@ export const proposal: Record<Language, {
    'VND 7,100,000 per person is a proposal estimate, not a confirmed quote for a departure.',
    'Planned inclusions are private return transport from Hanoi, two homestay nights in shared rooms, scheduled meals, workshops and materials, artisan/host fees, guidance and interpretation.',
    'Herbal baths, foot soaks, Shan Tuyết tea, community fees and travel insurance are budgeted. Insurance coverage and actual services need confirmation in the quote; experiences beyond the itinerary cost extra.',
-   'The proposal suggests early-booking/group pricing around VND 6,500,000 per person; no offer is currently open for sale. This website accepts enquiries and does not collect deposits or online payments.'
+   'The demo applies VND 6,500,000/person for booking at least 30 days ahead or groups of 4+. FRIEND5 takes 5% and RETURN10 takes 10% off the discounted tour subtotal. Payment is fully simulated; no money is collected and no real place is reserved.'
   ], request: 'Discuss your journey'
  }
 };

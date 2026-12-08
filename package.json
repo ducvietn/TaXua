@@ -8,6 +8,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test:server": "node scripts/verify-server.mjs",
+    "test:booking": "node scripts/verify-booking.mjs",
     "start": "node server.js"
   },
   "dependencies": {

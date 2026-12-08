@@ -76,5 +76,71 @@ revoke all on function public.submit_booking(uuid,text,text,text,integer,text,te
 grant execute on function public.submit_booking(uuid,text,text,text,integer,text,text) to anon,authenticated;
 -- To grant access: set app_metadata.role = admin for a verified operator via Dashboard/server.
 -- Enable bookings in Supabase Realtime publication to receive admin updates (optional).
+-- Demo orders are separate from real enquiries and never represent real payments.
+create table if not exists public.demo_orders (
+ reference text primary key check (reference ~ '^DEMO-[A-F0-9]{12}$'),
+ name text not null, email text not null, departure_date date not null,
+ guests integer not null check (guests between 1 and 100),
+ total_vnd bigint not null check (total_vnd > 0),
+ payment_status text not null default 'simulated' check (payment_status='simulated'),
+ status text not null default 'new' check (status in ('new','contacted','confirmed','cancelled')),
+ details jsonb not null, created_at timestamptz not null default now()
+);
+alter table public.demo_orders enable row level security;
+drop policy if exists "Admins read demo orders" on public.demo_orders;
+create policy "Admins read demo orders" on public.demo_orders for select to authenticated
+ using ((auth.jwt()->'app_metadata'->>'role')='admin');
+drop policy if exists "Admins update demo orders" on public.demo_orders;
+create policy "Admins update demo orders" on public.demo_orders for update to authenticated
+ using ((auth.jwt()->'app_metadata'->>'role')='admin')
+ with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+create or replace function public.submit_demo_order(p_order jsonb)
+returns text language plpgsql security definer set search_path=public as $$
+declare
+ s jsonb; g integer; departure date; unit bigint; base bigint; upgrade bigint; addon bigint := 0;
+ merchandise bigint := 0; reduction bigint := 0; total bigint; code text; pkg text; quantity integer; item text;
+begin
+ if p_order is null or jsonb_typeof(p_order)<>'object' or octet_length(p_order::text)>15000
+  or coalesce(p_order->>'reference','') !~ '^DEMO-[A-F0-9]{12}$'
+  or coalesce(p_order->>'paymentStatus','')<>'simulated'
+  or coalesce(p_order->>'method','') not in ('Visa','Mastercard')
+  or coalesce(p_order->>'language','') not in ('vi','en')
+  or char_length(trim(coalesce(p_order->>'name',''))) not between 2 and 120
+  or char_length(coalesce(p_order->>'email',''))>200
+  or coalesce(p_order->>'email','') !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
+  raise exception 'Invalid demo order'; end if;
+ s := p_order->'selection';
+ g := (s->>'guests')::integer; departure := (s->>'date')::date; pkg := s->>'package';
+ if g is null or g not between 1 and 100 or departure is null or departure <= (now() at time zone 'Asia/Ho_Chi_Minh')::date
+  or pkg is null or pkg not in ('standard','one-to-one','private','educational')
+  or jsonb_typeof(s->'items') is distinct from 'object' or jsonb_typeof(s->'extras') is distinct from 'array' then
+  raise exception 'Invalid selection'; end if;
+ if exists(select 1 from jsonb_array_elements_text(s->'extras') x where x not in ('bath','foot','tea')) then
+  raise exception 'Invalid extra'; end if;
+ unit := case when g>=4 or departure >= (now() at time zone 'Asia/Ho_Chi_Minh')::date+30 then 6500000 else 7100000 end;
+ base := unit*g;
+ upgrade := g * case pkg when 'one-to-one' then 900000 when 'private' then 600000 when 'educational' then 300000 else 0 end;
+ if (s->'extras') ? 'bath' then addon := addon+150000*g; end if;
+ if (s->'extras') ? 'foot' then addon := addon+80000*g; end if;
+ if (s->'extras') ? 'tea' then addon := addon+120000*g; end if;
+ for item in select jsonb_object_keys(s->'items') loop
+  if item not in ('pouch','scarf','cover') then raise exception 'Invalid item'; end if;
+  quantity := (s->'items'->>item)::integer;
+  if quantity is null or quantity not between 0 and 20 then raise exception 'Invalid quantity'; end if;
+  merchandise := merchandise + quantity * case item when 'pouch' then 250000 when 'scarf' then 450000 else 180000 end;
+ end loop;
+ code := upper(trim(coalesce(s->>'coupon','')));
+ if code not in ('','FRIEND5','RETURN10') then raise exception 'Invalid coupon'; end if;
+ reduction := case code when 'FRIEND5' then round(base*0.05) when 'RETURN10' then round(base*0.10) else 0 end;
+ total := base+upgrade+addon+merchandise-reduction;
+ -- The server calculates the demo total independently of browser-provided pricing.
+ insert into public.demo_orders(reference,name,email,departure_date,guests,total_vnd,details)
+ values(p_order->>'reference',trim(p_order->>'name'),lower(trim(p_order->>'email')),departure,g,total,
+ jsonb_build_object('selection',s,'method',p_order->>'method','language',p_order->>'language','paymentStatus','simulated'))
+ on conflict(reference) do nothing;
+ return p_order->>'reference';
+end; $$;
+revoke all on function public.submit_demo_order(jsonb) from public;
+grant execute on function public.submit_demo_order(jsonb) to anon,authenticated;
 notify pgrst, 'reload schema';
 commit;

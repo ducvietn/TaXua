@@ -15,6 +15,7 @@ try {
   ]);
   for (const [url, status] of [
     ['/', 200], ['/admin', 200], ['/unknown', 200],
+    ['/journey', 200], ['/makers', 200], ['/booking', 200], ['/shop', 200],
     ['/assets/missing.js', 404], ['/assets/missing', 404],
     ['/%ZZ', 400], ['/%00', 400], ['/api/bookings', 404],
   ]) {
