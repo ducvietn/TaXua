@@ -110,7 +110,7 @@ export default function Admin() {
     `${booking.name} ${booking.email} ${booking.reference}`.toLocaleLowerCase('vi').includes(search.trim().toLocaleLowerCase('vi')));
 
   return <div className="admin">
-    <header className="admin-header"><Link to="/" className="back"><ArrowLeft /> Háng Đồng</Link>
+    <header className="admin-header"><Link to="/" className="back"><ArrowLeft /> Tà Xùa beyond the clouds</Link>
       {session && <button className="btn ghost" onClick={logout}><LogOut size={16} />Đăng xuất</button>}
     </header>
     {!supabase ? <div className="login"><LockKeyhole size={40} /><h1>Kết nối Supabase</h1><p>Hệ thống nhận đăng ký chưa được cấu hình. Vui lòng liên hệ người quản lý website.</p></div>
@@ -125,7 +125,7 @@ export default function Admin() {
         {message && <p role="status">{message}</p>}
       </form>
       : !isAdmin ? <div className="login"><h1>Chưa có quyền quản trị</h1><p>Tài khoản đã đăng nhập nhưng chưa được cấp quyền. Liên hệ người quản lý dự án để được hỗ trợ.</p>{message && <p role="alert">{message}</p>}</div>
-      : <main className="admin-main"><p className="overline">Háng Đồng · Quản lý yêu cầu</p><h1>Những chuyến đi sắp bắt đầu</h1>
+      : <main className="admin-main"><p className="overline">Tà Xùa beyond the clouds · Quản lý yêu cầu</p><h1>Những chuyến đi sắp bắt đầu</h1>
         {message && <p role="status">{message}</p>}
         {query.isSuccess && <div className="admin-stats" aria-label="Thống kê yêu cầu">
           <div><strong>{bookings.length}</strong><span>Tổng yêu cầu</span></div>
