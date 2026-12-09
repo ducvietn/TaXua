@@ -1,8 +1,8 @@
 export type Language = 'vi' | 'en';
 
-const image = 'https://commons.wikimedia.org/wiki/Special:FilePath/Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png?width=2000';
-const mountainImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg?width=1400';
-const cloudImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/T%C3%A0_X%C3%B9a_in_morning_mist.png?width=1400';
+const image = 'https://commons.wikimedia.org/wiki/Special:FilePath/Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png?width=1440';
+const mountainImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg?width=960';
+const cloudImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/T%C3%A0_X%C3%B9a_in_morning_mist.png?width=960';
 export { image };
 
 export const content = {
