@@ -9,7 +9,7 @@ import { content, image } from './lib/content';
 import type { Language } from './lib/content';
 import BookingForm from './components/BookingForm';
 import Consultation from './components/Consultation';
-import ExperiencePages, { SiteLinks, Media } from './components/ExperiencePages';
+import ExperiencePages, { Media } from './components/ExperiencePages';
 const Admin = lazy(() => import('./components/Admin'));
 const languageStorageKey = 'hang-dong-language';
 const detailIcons = [Clock, Users, Leaf, ShieldCheck];
@@ -72,7 +72,7 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
   <a className="skip-link" href="#main-content" style={{ position: 'fixed', top: 8, left: 8, zIndex: 1000, padding: '12px 18px', background: '#f8faf8', color: '#17363b', transform: 'translateY(-200%)' }} onFocus={event => { event.currentTarget.style.transform = 'translateY(0)'; }} onBlur={event => { event.currentTarget.style.transform = 'translateY(-200%)'; }}>{c.skip}</a>
   <div className="topbar">{c.topbar}</div>
   <header ref={header} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenu(false); }}>
-   <Link className="brand" to="/" onClick={() => setMenu(false)}><Mountain size={32} aria-hidden="true"/><span>háng đồng<small>{c.brand}</small></span></Link>
+   <Link className="brand" to="/" onClick={() => setMenu(false)}><Mountain size={32} aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.brand}</small></span></Link>
    <nav id="main-navigation" aria-label={c.navigation} className={menu ? 'open' : ''}>{c.nav.map((label, i) => <a key={i} href={['#journey', '#story', '#details'][i]} onClick={() => setMenu(false)}>{label}</a>)}</nav>
    <Link className="btn small" to="/booking" onClick={() => setMenu(false)}>{language === 'vi' ? 'Đặt tour' : 'Book a journey'} <ArrowUpRight size={16} aria-hidden="true"/></Link>
    <div className="language-switch" role="group" aria-label={c.language}>{(['vi', 'en'] as const).map(value => <button key={value} type="button" lang={value} aria-label={value === 'vi' ? 'Tiếng Việt' : 'English'} aria-pressed={language === value} onClick={() => { setLanguage(value); setMenu(false); }}>{value.toUpperCase()}</button>)}</div>
@@ -82,7 +82,6 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
    <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(8,29,32,.76),rgba(8,29,32,.16)),url(${image})` }}>
     <motion.div className="hero-inner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}><p className="overline">{c.location} · {c.facts[0]}</p><h1 style={{ whiteSpace: 'pre-line' }}>{c.heroTitle}</h1><p>{c.heroText}</p><a className="btn light" href="#journey">{c.explore} <ArrowDown size={17} aria-hidden="true"/></a></motion.div>
    </section>
-   <SiteLinks language={language}/>
    <section className="section story" id="story"><div><p className="overline">{c.storyOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.storyTitle}</h2></div><div className="story-copy"><p className="intro">{c.storyIntro}</p>{c.storyText.map(text => <p key={text}>{text}</p>)}<a className="inline-link" href="#journey">{c.storyLink} <ArrowUpRight size={18} aria-hidden="true"/></a></div></section>
    <section className="journey section" id="journey">
     <div className="section-head"><div><p className="overline">{c.journeyOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.journeyTitle}</h2></div><p>{c.journeyText}</p></div>
@@ -95,9 +94,9 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
    <section className="section faq"><div><p className="overline">{c.faqOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.faqTitle}</h2></div><div>{c.faq.map(([question, answer], i) => <details key={i}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
    <section className="section demo-invite"><p className="overline">{language==='vi'?'ĐẶT TOUR TRỰC TUYẾN':'ONLINE BOOKING'}</p><h2>{language==='vi'?'Thử thiết kế chuyến đi của bạn.':'Try building your journey.'}</h2><p>{language==='vi'?'Chọn ngày, gói, dịch vụ và đồ thủ công; xem ưu đãi và gửi thông tin chuyến đi. Lịch khởi hành và chỗ trống được xác nhận riêng.':'Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.'}</p><Link className="btn" to="/booking">{language==='vi'?'Mở công cụ đặt tour':'Open booking planner'}<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">{language==='vi'?'Nghệ nhân & cộng đồng':'Makers & community'}</Link></section>
    <Media language={language}/>
-   <p className="image-note">{language === 'vi' ? <>Ảnh Tà Xùa: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>.</> : <>Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>.</>}</p>
+   <p className="image-note">{language === 'vi' ? <>Ảnh Tà Xùa: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</> : <>Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</>}</p>
   </main>
-  <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>háng đồng<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
+  <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
  </>;
 }
 
