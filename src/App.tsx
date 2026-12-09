@@ -2,11 +2,10 @@ import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-do
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import { motion, MotionConfig } from 'framer-motion';
-import { ArrowUpRight, ArrowDown, Mountain, Menu, X, Leaf, Clock, Users, Check, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, ArrowDown, Mountain, Menu, X, Clock, Users, Leaf, ShieldCheck, Check } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { getTours } from './lib/api';
 import { content, image } from './lib/content';
-import { proposal } from './lib/proposal';
 import type { Language } from './lib/content';
 import BookingForm from './components/BookingForm';
 import Consultation from './components/Consultation';
@@ -25,7 +24,6 @@ function initialLanguage(): Language {
 
 function Home({ language, setLanguage }: { language: Language; setLanguage: (language: Language) => void }) {
  const c = content[language];
- const p = proposal[language];
  const [menu, setMenu] = useState(false);
  const [day, setDay] = useState(0);
  const menuButton = useRef<HTMLButtonElement>(null);
@@ -82,11 +80,9 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
   </header>
   <main id="main-content" tabIndex={-1}>
    <section className="hero" style={{ backgroundImage: `linear-gradient(90deg,rgba(8,29,32,.76),rgba(8,29,32,.16)),url(${image})` }}>
-    <motion.div className="hero-inner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}><p className="overline">{c.heroOverline}</p><h1 style={{ whiteSpace: 'pre-line' }}>{c.heroTitle}</h1><p>{c.heroText}</p><a className="btn light" href="#journey">{c.explore} <ArrowDown size={17} aria-hidden="true"/></a></motion.div>
-    <div className="hero-bottom"><span>{c.location}</span><span>{c.motto}</span></div>
+    <motion.div className="hero-inner" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8 }}><p className="overline">{c.location} · {c.facts[0]}</p><h1 style={{ whiteSpace: 'pre-line' }}>{c.heroTitle}</h1><p>{c.heroText}</p><a className="btn light" href="#journey">{c.explore} <ArrowDown size={17} aria-hidden="true"/></a></motion.div>
    </section>
    <SiteLinks language={language}/>
-   <div className="facts"><span><Clock aria-hidden="true"/>{c.facts[0]}</span><span><Users aria-hidden="true"/>{c.facts[1]}</span><span><Leaf aria-hidden="true"/>{c.facts[2]}</span><span><Mountain aria-hidden="true"/>{c.facts[3]}</span></div>
    <section className="section story" id="story"><div><p className="overline">{c.storyOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.storyTitle}</h2></div><div className="story-copy"><p className="intro">{c.storyIntro}</p>{c.storyText.map(text => <p key={text}>{text}</p>)}<a className="inline-link" href="#journey">{c.storyLink} <ArrowUpRight size={18} aria-hidden="true"/></a></div></section>
    <section className="journey section" id="journey">
     <div className="section-head"><div><p className="overline">{c.journeyOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.journeyTitle}</h2></div><p>{c.journeyText}</p></div>
@@ -95,14 +91,11 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
    </section>
    <section className="craft section"><div className="craft-word">{c.craftWord}</div><div><p className="overline">{c.craftOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.craftTitle}</h2><p>{c.craftText}</p><div className="craft-tags">{c.craftTags.map(tag => <span key={tag}>{tag}</span>)}</div></div></section>
    <section className="section" id="details"><div className="section-head"><div><p className="overline">{c.detailsOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.detailsTitle}</h2></div></div><div className="info-grid">{c.details.map(([title, text], i) => { const Icon = detailIcons[i]; return <article key={i}><Icon size={25} aria-hidden="true"/><h3>{title}</h3><p>{text}</p></article>; })}</div></section>
-   <section className="section proposal-section" id="people" aria-labelledby="people-heading"><div className="section-head"><div><p className="overline">{p.peopleLabel}</p><h2 id="people-heading">{p.peopleTitle}</h2></div><p>{p.peopleIntro}</p></div><div className="proposal-grid">{p.people.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div></section>
-   <section className="section proposal-section weather-section" id="weather" aria-labelledby="weather-heading"><div className="section-head"><div><p className="overline">{p.weatherLabel}</p><h2 id="weather-heading">{p.weatherTitle}</h2></div><p>{p.weatherIntro}</p></div><div className="proposal-grid">{p.weather.map(([title, text], i) => <article key={title}><span className="proposal-number" aria-hidden="true">0{i + 1}</span><h3>{title}</h3><p>{text}</p></article>)}</div></section>
-   <section className="section proposal-section" id="options" aria-labelledby="options-heading"><div className="section-head"><div><p className="overline">{p.offerLabel}</p><h2 id="options-heading">{p.offerTitle}</h2></div><p>{p.offerIntro}</p></div><div className="proposal-grid">{p.offers.map(([title, text]) => <article key={title}><h3>{title}</h3><p>{text}</p></article>)}</div><div className="price-scope"><h3>{p.priceTitle}</h3><ul>{p.priceNotes.map(note => <li key={note}>{note}</li>)}</ul><a href="#booking" className="inline-link">{p.request}<ArrowUpRight size={18} aria-hidden="true"/></a></div></section>
-   <section className="booking section" id="booking"><div><p className="overline">{c.bookingOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.bookingTitle}</h2><p>{c.bookingText}</p><div className="price">{new Intl.NumberFormat(language === 'vi' ? 'vi-VN' : 'en-US', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(7100000)} <small>{c.priceUnit}</small></div><ul className="included">{c.included.map(text => <li key={text}><Check size={16} aria-hidden="true"/>{text}</li>)}</ul></div><BookingForm language={language} tour={tour.data?.[0]} loading={tour.isFetching} error={tour.isError} retry={() => { void tour.refetch(); }}/></section>
+   <section className="booking section" id="booking"><div><p className="overline">{c.bookingOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.bookingTitle}</h2><ul className="included">{c.included.map(text => <li key={text}><Check size={16} aria-hidden="true"/>{text}</li>)}</ul></div><BookingForm language={language} tour={tour.data?.[0]} loading={tour.isFetching} error={tour.isError} retry={() => { void tour.refetch(); }}/></section>
    <section className="section faq"><div><p className="overline">{c.faqOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.faqTitle}</h2></div><div>{c.faq.map(([question, answer], i) => <details key={i}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
    <section className="section demo-invite"><p className="overline">{language==='vi'?'ĐẶT TOUR TRỰC TUYẾN':'ONLINE BOOKING'}</p><h2>{language==='vi'?'Thử thiết kế chuyến đi của bạn.':'Try building your journey.'}</h2><p>{language==='vi'?'Chọn ngày, gói, dịch vụ và đồ thủ công; xem ưu đãi và gửi thông tin chuyến đi. Lịch khởi hành và chỗ trống được xác nhận riêng.':'Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.'}</p><Link className="btn" to="/booking">{language==='vi'?'Mở công cụ đặt tour':'Open booking planner'}<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">{language==='vi'?'Nghệ nhân & cộng đồng':'Makers & community'}</Link></section>
    <Media language={language}/>
-   <p className="image-note">{c.imageNote}</p>
+   <p className="image-note">{language === 'vi' ? <>Ảnh Tà Xùa: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>.</> : <>Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>.</>}</p>
   </main>
   <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>háng đồng<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
  </>;
