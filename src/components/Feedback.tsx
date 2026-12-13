@@ -82,7 +82,7 @@ export default function Feedback() {
           <small>{rating ? ratingLabels[rating - 1] : 'Tap a star'}</small>
         </fieldset>
         <label>Your experience<textarea value={body} onChange={e => setBody(e.target.value)} required minLength={5} maxLength={1200} rows={5} placeholder="What did you do, see or learn?"/></label>
-        <small>Your name, rating and review will be public. Your email stays private and is shown only as e.g. duc***@gmail.com.</small>
+        <small>Your name, rating and review will be public. Your email stays private.</small>
         {submit.isError && <p role="alert" className="error">Could not send your review. Please check the details and try again.</p>}
         {sent && <p role="status" className="notice">Thank you. Your review has been posted.</p>}
         <button className="btn" type="submit" disabled={submit.isPending || !rating}>{submit.isPending ? 'Sending…' : 'Post review'}</button>
