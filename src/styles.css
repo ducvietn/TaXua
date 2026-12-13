@@ -9,6 +9,11 @@
 .skip-link{position:fixed;top:8px;left:8px;z-index:1000;padding:12px 18px;background:#f8faf8;color:#17363b;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}
 /* Booking planner: indigo, linen surfaces and a visible running total. */
 :root{--booking-paper:#fff;--booking-linen:#edf3f0;--booking-line:#c7d6cf;--booking-muted:#496265;--booking-ink:#17363b}
+.video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin:28px 0}
+.video-grid figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.video-grid video{width:100%;aspect-ratio:16/9;background:#0d2a2d;border-radius:10px;object-fit:cover}
+.video-grid figcaption{font-size:12px;color:#5c7473;line-height:1.7}
+.video-grid figcaption strong{display:block;color:#17363b;font-size:13px;margin-bottom:4px}
 .site-links{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 28px;padding:16px 6%;border-bottom:1px solid var(--booking-line);background:var(--booking-linen);font-size:13px}
 .site-links a{display:inline-flex;align-items:center;min-height:44px;border-bottom:1px solid transparent}.site-links a:hover{border-color:var(--teal)}
 .experience-main h1{font-size:clamp(36px,5vw,64px);line-height:1.15;max-width:900px;text-wrap:balance}.page-intro>p:not(.overline){max-width:760px;margin-top:28px;font-size:16px}

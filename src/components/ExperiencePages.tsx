@@ -5,6 +5,7 @@ import { content } from '../lib/content';
 import type { Language } from '../lib/content';
 import { proposal } from '../lib/proposal';
 import { products, money } from '../lib/checkout';
+import { journeyVideos } from '../lib/videos';
 import { getTours } from '../lib/api';
 import BookingForm from './BookingForm';
 import Checkout from './Checkout';
@@ -26,8 +27,7 @@ export default function ExperiencePages({page,language:lang,setLanguage}:{page:'
 }
 export function Media({language:lang}:{language:Language}) {
  const en=lang==='en';
- const video=import.meta.env.VITE_PROJECT_VIDEO_URL as string|undefined;
  const valid=(url:unknown):url is string=>{try{return typeof url==='string'&&new URL(url).protocol==='https:';}catch{return false;}};
  const links=[['Instagram',import.meta.env.VITE_INSTAGRAM_URL],['TikTok',import.meta.env.VITE_TIKTOK_URL],['Facebook',import.meta.env.VITE_FACEBOOK_URL],['YouTube',import.meta.env.VITE_YOUTUBE_URL]].filter(([,url])=>valid(url));
- return <section className="section media-section"><p className="overline">{en?'FIELD NOTES & FILM':'TƯ LIỆU & PHIM NGẮN'}</p><h2>{en?'See the work behind the cloth.':'Nhìn kỹ hơn một công đoạn.'}</h2><p>{en?'Planned field stories: moss forest walks, botanical sketching, hemp preparation, indigo dyeing and family life. Original project media and publication consent have not yet been provided.':'Tuyến tư liệu dự kiến: đi rừng rêu, ký hoạ thực vật, tước lanh, nhuộm chàm và sinh hoạt gia đình. Hiện chưa có tư liệu gốc của dự án và chấp thuận sử dụng hình ảnh.'}</p>{valid(video)?<video controls preload="metadata" src={video} aria-label={en?'Project introduction film':'Phim giới thiệu dự án'}><a href={video}>{en?'Open project film':'Mở phim dự án'}</a></video>:<div className="media-pending">{en?'Project film awaiting original footage. No illustrative film is presented as documentary footage.':'Phim dự án đang chờ tư liệu gốc. Chưa có video phóng sự được xác nhận để phát.'}</div>}<div className="checkout-actions">{links.map(([label,url])=><a className="inline-link" key={label} href={url} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={16}/></a>)}</div>{!links.length&&<p>{en?'Official social channels will appear once project links are configured.':'Các kênh mạng xã hội chính thức sẽ xuất hiện khi có đường dẫn của dự án.'}</p>}</section>;
+ return <section className="section media-section"><p className="overline">{en?'FIELD NOTES & FILM':'TƯ LIỆU & PHIM NGẮN'}</p><h2>{en?'See the work behind the cloth.':'Nhìn kỹ hơn một công đoạn.'}</h2><p>{en?'Three short films from the journey: morning mist, the road to the village and a sea of clouds.':'Ba thước phim ngắn từ hành trình: sương sớm, đường lên bản và biển mây.'}</p><div className="video-grid">{journeyVideos.map(v=><figure key={v.id}><video controls preload="metadata" playsInline src={`/api/videos/${v.id}`} aria-label={v.title[lang]}><a href={`/api/videos/${v.id}`}>{en?'Open video':'Mở video'}</a></video><figcaption><strong>{v.title[lang]}</strong>{v.caption[lang]}</figcaption></figure>)}</div><div className="checkout-actions">{links.map(([label,url])=><a className="inline-link" key={label} href={url} target="_blank" rel="noopener noreferrer">{label}<ArrowUpRight size={16}/></a>)}</div>{!links.length&&<p>{en?'Official social channels will appear once project links are configured.':'Các kênh mạng xã hội chính thức sẽ xuất hiện khi có đường dẫn của dự án.'}</p>}</section>;
 }
