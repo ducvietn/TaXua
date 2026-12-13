@@ -43,7 +43,7 @@ end; $$;
 revoke all on function public.submit_booking(uuid,text,text,text) from public;
 grant execute on function public.submit_booking(uuid,text,text,text) to anon,authenticated;
 insert into public.tours(slug,title,duration,price_vnd,capacity,departure)
- values('ta-xua-beyond-the-clouds','Tà Xùa beyond the clouds','3 ngày, 2 đêm',7100000,8,'Liên hệ để xác nhận ngày khởi hành')
+ values('ta-xua-beyond-the-clouds','Ta Xua Beyond the Clouds','3 ngày, 2 đêm',7100000,8,'Liên hệ để xác nhận ngày khởi hành')
  on conflict(slug) do nothing;
 -- Enquiry details: safe to run again on an existing project.
 alter table public.bookings add column if not exists guests integer not null default 1 check (guests between 1 and 100);

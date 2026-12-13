@@ -66,7 +66,7 @@ function Home() {
   <a className="skip-link" href="#main-content" style={{ position: 'fixed', top: 8, left: 8, zIndex: 1000, padding: '12px 18px', background: '#f8faf8', color: '#17363b', transform: 'translateY(-200%)' }} onFocus={event => { event.currentTarget.style.transform = 'translateY(0)'; }} onBlur={event => { event.currentTarget.style.transform = 'translateY(-200%)'; }}>{c.skip}</a>
   <div className="topbar">{c.topbar}</div>
   <header ref={header} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenu(false); }}>
-   <Link className="brand" to="/" onClick={() => setMenu(false)}><Mountain size={32} aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.brand}</small></span></Link>
+   <Link className="brand" to="/" onClick={() => setMenu(false)}><Mountain size={32} aria-hidden="true"/><span>Ta Xua Beyond the Clouds<small>{c.brand}</small></span></Link>
    <nav id="main-navigation" aria-label={c.navigation} className={menu ? 'open' : ''}>{c.nav.map((label, i) => <a key={i} href={['#journey', '#story', '#details'][i]} onClick={() => setMenu(false)}>{label}</a>)}</nav>
    <Link className="btn small" to="/booking" onClick={() => setMenu(false)}>Book a journey <ArrowUpRight size={16} aria-hidden="true"/></Link>
    <button ref={menuButton} className="menu" type="button" aria-label={menu ? c.closeMenu : c.openMenu} aria-expanded={menu} aria-controls="main-navigation" onClick={() => setMenu(value => !value)}>{menu ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button>
@@ -88,9 +88,9 @@ function Home() {
    <section className="section demo-invite"><p className="overline">ONLINE BOOKING</p><h2>Try building your journey.</h2><p>Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.</p><Link className="btn" to="/booking">Open booking planner<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">Makers & community</Link></section>
    <Feedback/>
    <Media language={language}/>
-   <p className="image-note">Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</p>
+   <p className="image-note">Tà Xùa photograph: <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</p>
   </main>
-  <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
+  <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>Ta Xua Beyond the Clouds<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
  </>;
 }
 

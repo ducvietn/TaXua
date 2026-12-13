@@ -1,15 +1,15 @@
 export type Language = 'vi' | 'en';
 
-const image = 'https://commons.wikimedia.org/wiki/Special:FilePath/Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png?width=1440';
-const mountainImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg?width=960';
+const image = '/back.jpg';
+const mountainImage = '/day.jpg';
 const cloudImage = 'https://commons.wikimedia.org/wiki/Special:FilePath/T%C3%A0_X%C3%B9a_in_morning_mist.png?width=960';
 export { image };
 
 export const content = {
  vi: {
-  title: 'Tà Xùa beyond the clouds — Hành trình thủ công H’Mông 3 ngày', description: 'Hành trình thủ công ba ngày ở Tà Xùa, cùng một gia đình người H’Mông.',
+  title: 'Ta Xua Beyond the Clouds — Hành trình thủ công H’Mông 3 ngày', description: 'Hành trình thủ công ba ngày ở Tà Xùa, cùng một gia đình người H’Mông.',
   skip: 'Bỏ qua điều hướng, đến nội dung chính', topbar: 'Một hành trình văn hoá 3 ngày 2 đêm · Khởi hành từ Hà Nội', brand: 'Hành trình thủ công & văn hoá', nav: ['Hành trình', 'Câu chuyện', 'Thông tin'], navigation: 'Điều hướng chính', plan: 'Thiết kế chuyến đi', openMenu: 'Mở menu', closeMenu: 'Đóng menu', language: 'Chọn ngôn ngữ',
-  heroOverline: 'TÀ XÙA BEYOND THE CLOUDS', heroTitle: 'Ba ngày ở Tà Xùa', heroText: 'Ba ngày ở Tà Xùa, từ buổi hái lá chàm đến lúc tự tay nhuộm vải. Xen giữa là những bữa cơm và câu chuyện về nghề dệt cùng một gia đình người H’Mông.', explore: 'Khám phá hành trình', location: 'Háng Đồng, Sơn La · Việt Nam', motto: 'Thiên nhiên mở lối. Con người giữ bạn ở lại.',
+  heroOverline: 'TA XUA BEYOND THE CLOUDS', heroTitle: 'Ba ngày ở Tà Xùa', heroText: 'Ba ngày ở Tà Xùa, từ buổi hái lá chàm đến lúc tự tay nhuộm vải. Xen giữa là những bữa cơm và câu chuyện về nghề dệt cùng một gia đình người H’Mông.', explore: 'Khám phá hành trình', location: 'Háng Đồng, Sơn La · Việt Nam', motto: 'Thiên nhiên mở lối. Con người giữ bạn ở lại.',
   facts: ['3 ngày · 2 đêm', 'Nhóm nhỏ, trải nghiệm sâu', 'Thủ công & văn hoá bản địa'],
   storyOverline: '', storyTitle: 'Có những điều\nmây không kể.', storyIntro: 'Một khung cửi gỗ. Một nồi chàm. Một gia đình mở cửa đón bạn.', storyText: ['Ở Háng Đồng, dệt lanh và vẽ sáp ong là những thực hành trong đời sống gia đình. Chuyến đi được thiết kế để bạn tìm hiểu từ nguyên liệu đến mảnh vải, trong mối liên hệ với người làm ra nó.', 'Bạn đồng hành cùng một gia đình suốt ba ngày, có phiên dịch để hỏi, lắng nghe và hiểu câu chuyện sau mỗi công đoạn. Bình minh trên biển mây là một phần thưởng khi thời tiết cho phép.'], storyLink: 'Xem ba ngày của bạn',
   journeyOverline: 'Từ nguyên liệu đến ký ức', journeyTitle: 'Ba ngày.\nMột mạch câu chuyện.', journeyText: 'Mỗi ngày là một bước tiếp nối, để món đồ mang về có cả dấu tay và điều bạn đã học.', itinerary: 'Lịch trình', day: 'Ngày', imageAlt: 'Sống lưng khủng long Tà Xùa ở Háng Đồng, Sơn La', scheduleNote: 'Lịch trình có thể điều chỉnh theo thời tiết và điều kiện địa phương.',
@@ -33,9 +33,9 @@ export const content = {
   imageNote: 'Sản phẩm tour được xây dựng từ đề án nhóm 6; hiện chưa vận hành, lịch và đối tác cần xác nhận trước khi mở bán.', footerTag: 'Qua miền mây', footerText: 'Đi cùng câu chuyện của một vùng đất.', admin: 'Quản trị', floating: 'Lên kế hoạch chuyến đi', loadingAdmin: 'Đang tải trang quản trị…', notFound: 'Trang không tồn tại', home: 'Về trang chủ'
  },
  en: {
-  title: 'Tà Xùa beyond the clouds — A three-day Hmong craft journey', description: 'Three days in Tà Xùa, from gathering indigo leaves to dyeing cloth by hand, with shared meals and stories of weaving alongside a Hmong family.',
+  title: 'Ta Xua Beyond the Clouds — A three-day Hmong craft journey', description: 'Three days in Tà Xùa, from gathering indigo leaves to dyeing cloth by hand, with shared meals and stories of weaving alongside a Hmong family.',
   skip: 'Skip navigation and go to main content', topbar: 'A three-day, two-night cultural journey · Departing from Hanoi', brand: 'Craft & cultural journeys', nav: ['Journey', 'Our story', 'Details'], navigation: 'Main navigation', plan: 'Plan your journey', openMenu: 'Open menu', closeMenu: 'Close menu', language: 'Choose language',
-  heroOverline: 'TÀ XÙA BEYOND THE CLOUDS', heroTitle: 'Three days in Tà Xùa', heroText: 'Three days in Tà Xùa, from gathering indigo leaves to dyeing cloth by hand, with shared meals and stories of weaving alongside a Hmong family.', explore: 'Explore the journey', location: 'Háng Đồng, Sơn La · Vietnam', motto: 'Nature opens the way. People make you stay.',
+  heroOverline: 'TA XUA BEYOND THE CLOUDS', heroTitle: 'Three days in Tà Xùa', heroText: 'Three days in Tà Xùa, from gathering indigo leaves to dyeing cloth by hand, with shared meals and stories of weaving alongside a Hmong family.', explore: 'Explore the journey', location: 'Háng Đồng, Sơn La · Vietnam', motto: 'Nature opens the way. People make you stay.',
   facts: ['3 days · 2 nights', 'Small groups, time to connect', 'Local craft & culture', 'Departing from Hanoi'],
   storyOverline: '', storyTitle: 'Some stories\nlie beneath the clouds.', storyIntro: 'A wooden loom. A vat of indigo. A family welcoming you in.', storyText: ['In Háng Đồng, hemp weaving and beeswax batik are part of family life. This journey is designed to follow the raw materials through to a piece of cloth, alongside the people who make it.', 'Spend three days with one family, with interpretation to help you ask questions, listen and understand the story behind each step. Sunrise over a sea of clouds is a bonus when the weather allows.'], storyLink: 'See your three days',
   journeyOverline: 'From raw materials to memories', journeyTitle: 'Three days.\nOne unfolding story.', journeyText: 'Each day builds on the last, so the piece you take home holds both your handiwork and what you have learned.', itinerary: 'Journey itinerary', day: 'Day', imageAlt: 'Dinosaur Spine ridge in Háng Đồng, Tà Xùa, Sơn La', scheduleNote: 'The itinerary may change with the weather and local conditions.',

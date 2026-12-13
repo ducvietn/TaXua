@@ -41,6 +41,8 @@ export default function Feedback() {
   const [hovered, setHovered] = useState(0);
   const [body, setBody] = useState('');
   const [sent, setSent] = useState(false);
+  const [page, setPage] = useState(0);
+  const perPage = 3;
   const [myVotes, setMyVotes] = useState<Record<string, Vote>>(readVotes);
   const form = useRef<HTMLFormElement>(null);
 
@@ -87,6 +89,10 @@ export default function Feedback() {
   const average = reviews.data?.length
     ? reviews.data.reduce((sum, r) => sum + r.rating, 0) / reviews.data.length
     : 0;
+  const total = reviews.data?.length ?? 0;
+  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const current = Math.min(page, pageCount - 1);
+  const paged = (reviews.data ?? []).slice(current * perPage, current * perPage + perPage);
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -129,7 +135,7 @@ export default function Feedback() {
         {reviews.isPending && supabase && <p>Loading reviews…</p>}
         {reviews.isError && <p role="alert">Could not load reviews. Please try again later.</p>}
         {reviews.data?.length === 0 && <p>No reviews yet. Be the first to share.</p>}
-        {reviews.data?.map(review => <article key={review.id}>
+        {paged.map(review => <article key={review.id}>
           <header><strong>{review.name}</strong><span>{maskEmail(review.email)}</span></header>
           <Stars value={review.rating}/>
           <p>{review.body}</p>
@@ -139,6 +145,11 @@ export default function Feedback() {
             <button type="button" className={myVotes[review.id] === 'dislike' ? 'active' : ''} aria-pressed={myVotes[review.id] === 'dislike'} aria-label="Not helpful" disabled={vote.isPending || !supabase} onClick={() => vote.mutate({ id: review.id, choice: 'dislike' })}><ThumbsDown size={15} aria-hidden="true"/>{review.dislikes}</button>
           </div>
         </article>)}
+        {pageCount > 1 && <nav className="feedback-pager" aria-label="Feedback pages">
+          <button type="button" onClick={() => setPage(current - 1)} disabled={current === 0}>Previous</button>
+          <span>Page {current + 1} of {pageCount}</span>
+          <button type="button" onClick={() => setPage(current + 1)} disabled={current >= pageCount - 1}>Next</button>
+        </nav>}
       </div>
     </div>
   </section>;
