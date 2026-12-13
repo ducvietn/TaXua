@@ -35,7 +35,7 @@ const enquiryCopy = {
 const tripTypes = ['standard', 'private', 'educational'] as const;
 const periodValues = ['undecided', 'march-may', 'june-august', 'september-november', 'december-february', 'private-flexible'] as const;
 
-export default function BookingForm({ tour, loading, error, retry, language = 'vi' }: {
+export default function BookingForm({ tour, loading, error, retry, language = 'en' }: {
  tour?: Tour; loading: boolean; error: boolean; retry: () => void; language?: 'vi' | 'en';
 }) {
  const t = copy[language];

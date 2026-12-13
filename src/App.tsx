@@ -11,18 +11,11 @@ import BookingForm from './components/BookingForm';
 import Consultation from './components/Consultation';
 import ExperiencePages, { Media } from './components/ExperiencePages';
 const Admin = lazy(() => import('./components/Admin'));
-const languageStorageKey = 'hang-dong-language';
+// The public site is English-only; the administration pages keep their own Vietnamese interface.
+const language: Language = 'en';
 const detailIcons = [Clock, Users, Leaf, ShieldCheck];
 
-function initialLanguage(): Language {
- try {
-  return window.localStorage.getItem(languageStorageKey) === 'en' ? 'en' : 'vi';
- } catch {
-  return 'vi';
- }
-}
-
-function Home({ language, setLanguage }: { language: Language; setLanguage: (language: Language) => void }) {
+function Home() {
  const c = content[language];
  const [menu, setMenu] = useState(false);
  const [day, setDay] = useState(0);
@@ -74,8 +67,7 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
   <header ref={header} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setMenu(false); }}>
    <Link className="brand" to="/" onClick={() => setMenu(false)}><Mountain size={32} aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.brand}</small></span></Link>
    <nav id="main-navigation" aria-label={c.navigation} className={menu ? 'open' : ''}>{c.nav.map((label, i) => <a key={i} href={['#journey', '#story', '#details'][i]} onClick={() => setMenu(false)}>{label}</a>)}</nav>
-   <Link className="btn small" to="/booking" onClick={() => setMenu(false)}>{language === 'vi' ? 'Đặt tour' : 'Book a journey'} <ArrowUpRight size={16} aria-hidden="true"/></Link>
-   <div className="language-switch" role="group" aria-label={c.language}>{(['vi', 'en'] as const).map(value => <button key={value} type="button" lang={value} aria-label={value === 'vi' ? 'Tiếng Việt' : 'English'} aria-pressed={language === value} onClick={() => { setLanguage(value); setMenu(false); }}>{value.toUpperCase()}</button>)}</div>
+   <Link className="btn small" to="/booking" onClick={() => setMenu(false)}>Book a journey <ArrowUpRight size={16} aria-hidden="true"/></Link>
    <button ref={menuButton} className="menu" type="button" aria-label={menu ? c.closeMenu : c.openMenu} aria-expanded={menu} aria-controls="main-navigation" onClick={() => setMenu(value => !value)}>{menu ? <X aria-hidden="true"/> : <Menu aria-hidden="true"/>}</button>
   </header>
   <main id="main-content" tabIndex={-1}>
@@ -92,9 +84,9 @@ function Home({ language, setLanguage }: { language: Language; setLanguage: (lan
    <section className="section" id="details"><div className="section-head"><div><p className="overline">{c.detailsOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.detailsTitle}</h2></div></div><div className="info-grid">{c.details.map(([title, text], i) => { const Icon = detailIcons[i]; return <article key={i}><Icon size={25} aria-hidden="true"/><h3>{title}</h3><p>{text}</p></article>; })}</div></section>
    <section className="booking section" id="booking"><div><p className="overline">{c.bookingOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.bookingTitle}</h2><ul className="included">{c.included.map(text => <li key={text}><Check size={16} aria-hidden="true"/>{text}</li>)}</ul></div><BookingForm language={language} tour={tour.data?.[0]} loading={tour.isFetching} error={tour.isError} retry={() => { void tour.refetch(); }}/></section>
    <section className="section faq"><div><p className="overline">{c.faqOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.faqTitle}</h2></div><div>{c.faq.map(([question, answer], i) => <details key={i}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
-   <section className="section demo-invite"><p className="overline">{language==='vi'?'ĐẶT TOUR TRỰC TUYẾN':'ONLINE BOOKING'}</p><h2>{language==='vi'?'Thử thiết kế chuyến đi của bạn.':'Try building your journey.'}</h2><p>{language==='vi'?'Chọn ngày, gói, dịch vụ và đồ thủ công; xem ưu đãi và gửi thông tin chuyến đi. Lịch khởi hành và chỗ trống được xác nhận riêng.':'Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.'}</p><Link className="btn" to="/booking">{language==='vi'?'Mở công cụ đặt tour':'Open booking planner'}<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">{language==='vi'?'Nghệ nhân & cộng đồng':'Makers & community'}</Link></section>
+   <section className="section demo-invite"><p className="overline">ONLINE BOOKING</p><h2>Try building your journey.</h2><p>Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.</p><Link className="btn" to="/booking">Open booking planner<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">Makers & community</Link></section>
    <Media language={language}/>
-   <p className="image-note">{language === 'vi' ? <>Ảnh Tà Xùa: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</> : <>Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</>}</p>
+   <p className="image-note">Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</p>
   </main>
   <footer><Link className="brand" to="/"><Mountain aria-hidden="true"/><span>Tà Xùa beyond the clouds<small>{c.footerTag}</small></span></Link><p>{c.footerText}</p><Link to="/admin">{c.admin}</Link></footer>
  </>;
@@ -110,10 +102,8 @@ function RoutePosition() {
 }
 
 export default function App() {
- const [language, setLanguage] = useState<Language>(initialLanguage);
  const c = content[language];
  useEffect(() => {
-  try { window.localStorage.setItem(languageStorageKey, language); } catch { /* Language switching also works without storage. */ }
   document.documentElement.lang = language;
   document.title = c.title;
   let description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
@@ -124,5 +114,5 @@ export default function App() {
   }
   description.content = c.description;
  }, [language, c.title, c.description]);
- return <MotionConfig reducedMotion="user"><BrowserRouter><RoutePosition/><Routes><Route path="/" element={<Home language={language} setLanguage={setLanguage}/>}/>{(['journey','makers','booking','shop'] as const).map(page=><Route key={page} path={`/${page}`} element={<ExperiencePages page={page} language={language} setLanguage={setLanguage}/>}/>)}<Route path="/admin" element={<Suspense fallback={<p className="section" role="status">{c.loadingAdmin}</p>}><Admin/></Suspense>}/><Route path="*" element={<main className="section"><h1>{c.notFound}</h1><Link to="/">{c.home}</Link></main>}/></Routes><Consultation language={language}/></BrowserRouter></MotionConfig>;
+ return <MotionConfig reducedMotion="user"><BrowserRouter><RoutePosition/><Routes><Route path="/" element={<Home/>}/>{(['journey','makers','booking','shop'] as const).map(page=><Route key={page} path={`/${page}`} element={<ExperiencePages page={page}/>}/>)}<Route path="/admin" element={<Suspense fallback={<p className="section" role="status">{c.loadingAdmin}</p>}><Admin/></Suspense>}/><Route path="*" element={<main className="section"><h1>{c.notFound}</h1><Link to="/">{c.home}</Link></main>}/></Routes><Consultation language={language}/></BrowserRouter></MotionConfig>;
 }
