@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient, useMutation } from '@tanstack/react-query';
 import type { Session } from '@supabase/supabase-js';
 import DemoOrders from './DemoOrders';
+import FeedbackInbox from './FeedbackInbox';
 import { ConsultationInbox } from './Consultation';
 import { supabase } from '../lib/supabase';
 import { ArrowLeft, LockKeyhole, RefreshCw, LogOut } from 'lucide-react';
@@ -142,7 +143,7 @@ export default function Admin() {
           </table>{!visible.length && <div className="admin-empty"><p>{bookings.length ? 'Không tìm thấy yêu cầu phù hợp.' : 'Chưa có yêu cầu tư vấn. Yêu cầu mới sẽ xuất hiện tại đây.'}</p>{bookings.length > 0 && <button className="btn ghost" onClick={() => { setSearch(''); setStatusFilter('all'); }}>Xoá bộ lọc</button>}</div>}</div>
         </>}
         {update.isError && <p role="alert" className="error">Cập nhật thất bại. Vui lòng thử lại.</p>}
-        <DemoOrders key={session.user.id}/><ConsultationInbox key={`chat-${session.user.id}`}/>
+        <DemoOrders key={session.user.id}/><FeedbackInbox/><ConsultationInbox key={`chat-${session.user.id}`}/>
       </main>}
   </div>;
 }

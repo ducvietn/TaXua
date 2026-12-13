@@ -9,6 +9,7 @@ import { content, image } from './lib/content';
 import type { Language } from './lib/content';
 import BookingForm from './components/BookingForm';
 import Consultation from './components/Consultation';
+import Feedback from './components/Feedback';
 import ExperiencePages, { Media } from './components/ExperiencePages';
 const Admin = lazy(() => import('./components/Admin'));
 // The public site is English-only; the administration pages keep their own Vietnamese interface.
@@ -85,6 +86,7 @@ function Home() {
    <section className="booking section" id="booking"><div><p className="overline">{c.bookingOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.bookingTitle}</h2><ul className="included">{c.included.map(text => <li key={text}><Check size={16} aria-hidden="true"/>{text}</li>)}</ul></div><BookingForm language={language} tour={tour.data?.[0]} loading={tour.isFetching} error={tour.isError} retry={() => { void tour.refetch(); }}/></section>
    <section className="section faq"><div><p className="overline">{c.faqOverline}</p><h2 style={{ whiteSpace: 'pre-line' }}>{c.faqTitle}</h2></div><div>{c.faq.map(([question, answer], i) => <details key={i}><summary>{question}</summary><p>{answer}</p></details>)}</div></section>
    <section className="section demo-invite"><p className="overline">ONLINE BOOKING</p><h2>Try building your journey.</h2><p>Choose dates, packages, extras and crafts; view offers and submit your journey details. Departure and availability are confirmed separately.</p><Link className="btn" to="/booking">Open booking planner<ArrowUpRight size={18}/></Link><Link className="inline-link" to="/makers">Makers & community</Link></section>
+   <Feedback/>
    <Media language={language}/>
    <p className="image-note">Tà Xùa photographs: <a href="https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_m%C3%A2y_T%C3%A0_X%C3%B9a_-_NKS.png">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:S%E1%BB%91ng_l%C6%B0ng_kh%E1%BB%A7ng_long_T%C3%A0_X%C3%B9a.jpg">NKSTTSSHNVN, CC BY-SA 4.0</a>; <a href="https://commons.wikimedia.org/wiki/File:T%C3%A0_X%C3%B9a_in_morning_mist.png">NKSTTSSHNVN, CC BY-SA</a>.</p>
   </main>

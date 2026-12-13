@@ -9,6 +9,38 @@
 .skip-link{position:fixed;top:8px;left:8px;z-index:1000;padding:12px 18px;background:#f8faf8;color:#17363b;transform:translateY(-200%)}.skip-link:focus{transform:translateY(0)}
 /* Booking planner: indigo, linen surfaces and a visible running total. */
 :root{--booking-paper:#fff;--booking-linen:#edf3f0;--booking-line:#c7d6cf;--booking-muted:#496265;--booking-ink:#17363b}
+.feedback-admin-list{display:flex;flex-direction:column;gap:18px;margin-top:20px}
+.feedback-admin-list article{border-top:1px solid #cbd7d2;padding-top:18px;display:flex;flex-direction:column;gap:10px;font-size:12px}
+.feedback-admin-list header{display:flex;flex-wrap:wrap;gap:12px;align-items:baseline}
+.feedback-admin-list header span{color:#5c7473}
+.feedback-admin-list p{color:#3d6061}
+.feedback-admin-list small{color:#6b8181;font-size:10px}
+.feedback{display:grid;grid-template-columns:1fr 1.4fr;gap:10%;background:#edf3f0}
+.feedback-intro>p:not(.overline){font-size:13px;color:#5c7473;margin-top:22px;max-width:380px}
+.feedback-average{display:flex;align-items:center;gap:12px;margin-top:26px;font-size:12px;color:#5c7473}
+.feedback-average strong{font-size:20px;color:#17363b}
+.feedback-body{display:flex;flex-direction:column;gap:32px}
+.feedback-form{display:flex;flex-direction:column;gap:16px;background:#fff;border:1px solid #dce7df;border-radius:12px;padding:28px}
+.feedback-form h3{font-size:24px}
+.feedback-form label{display:flex;flex-direction:column;gap:8px;font-size:11px}
+.feedback-form input,.feedback-form textarea{width:100%;padding:12px;border:1px solid #c7d6cf;border-radius:4px;background:#fbfdfb;font-size:12px;color:#17363b;font-family:inherit}
+.feedback-form small{font-size:10px;color:#687d7a;line-height:1.7}
+.feedback-rating{border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.feedback-rating legend{font-size:11px;margin-bottom:8px}
+.feedback-rating>div{display:flex;gap:4px}
+.feedback-rating button{background:none;border:0;padding:4px;color:#b9c9c4;line-height:0;border-radius:4px}
+.feedback-rating button.filled{color:#c8892b}
+.feedback-rating small{font-size:10px;color:#687d7a}
+.stars{display:inline-flex;gap:2px;color:#b9c9c4}
+.stars .filled,.feedback-rating .filled{color:#c8892b;fill:#c8892b}
+.feedback-list{display:flex;flex-direction:column;gap:18px;font-size:12px}
+.feedback-list>p{color:#5c7473;font-size:12px}
+.feedback-list article{border-top:1px solid #cbd7d2;padding-top:18px;display:flex;flex-direction:column;gap:10px}
+.feedback-list article header{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.feedback-list article header span{font-size:11px;color:#6b8181}
+.feedback-list article p{color:#3d6061;line-height:1.8}
+.feedback-list article small{font-size:10px;color:#6b8181}
+@media(max-width:900px){.feedback{grid-template-columns:1fr;gap:40px}}
 .video-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin:28px 0}
 .video-grid figure{margin:0;display:flex;flex-direction:column;gap:12px}
 .video-grid video{width:100%;aspect-ratio:16/9;background:#0d2a2d;border-radius:10px;object-fit:cover}

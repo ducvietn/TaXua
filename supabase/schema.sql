@@ -190,5 +190,55 @@ grant execute on function public.consultation_visit(text,text,text,text,text) to
 grant select on public.consultations,public.consultation_messages to authenticated;
 grant insert on public.consultation_messages to authenticated;
 grant usage,select on sequence public.consultation_messages_id_seq to authenticated;
+-- Visitor feedback. Emails are stored privately and masked before leaving the database.
+create table if not exists public.feedback (
+ id uuid primary key default gen_random_uuid(),
+ name text not null check(char_length(trim(name)) between 2 and 80),
+ email text not null check(char_length(email)<=200 and position('@' in email)>1),
+ rating integer not null check(rating between 1 and 5),
+ body text not null check(char_length(trim(body)) between 5 and 1200),
+ is_published boolean not null default true,
+ created_at timestamptz not null default now()
+);
+alter table public.feedback enable row level security;
+drop policy if exists "Admins manage feedback" on public.feedback;
+create policy "Admins manage feedback" on public.feedback for all to authenticated
+ using ((auth.jwt()->'app_metadata'->>'role')='admin')
+ with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+-- Keeps the local part's first characters and masks the rest, e.g. ducviet@gmail.com -> duc***@gmail.com.
+create or replace function public.mask_email(p_email text,p_keep integer default 3)
+returns text language sql immutable as $$
+ select case when p_email is null or position('@' in p_email)=0 then ''
+  else left(split_part(p_email,'@',1),greatest(0,least(p_keep,char_length(split_part(p_email,'@',1)))))
+   || '***@' || split_part(p_email,'@',2) end;
+$$;
+create or replace function public.submit_feedback(p_name text,p_email text,p_rating integer,p_body text)
+returns text language plpgsql security definer set search_path=public as $$
+begin
+ if p_name is null or p_email is null or p_body is null
+  or char_length(trim(p_name)) not between 2 and 80
+  or char_length(p_email)>200 or p_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$'
+  or p_rating is null or p_rating not between 1 and 5
+  or char_length(trim(p_body)) not between 5 and 1200 then
+  raise exception 'Invalid feedback'; end if;
+ -- Same email may not post more than three reviews in an hour.
+ if (select count(*) from public.feedback where email=lower(trim(p_email)) and created_at>now()-interval '1 hour')>=3 then
+  raise exception 'Please wait before posting again'; end if;
+ insert into public.feedback(name,email,rating,body) values(trim(p_name),lower(trim(p_email)),p_rating,trim(p_body));
+ return 'ok';
+end; $$;
+revoke all on function public.submit_feedback(text,text,integer,text) from public;
+grant execute on function public.submit_feedback(text,text,integer,text) to anon,authenticated;
+-- Returns published reviews with masked emails; the raw address never leaves the database.
+create or replace function public.list_feedback(p_limit integer default 30)
+returns jsonb language sql stable security definer set search_path=public as $$
+ select coalesce(jsonb_agg(row_to_json(f) order by f.created_at desc),'[]'::jsonb) from (
+  select id,name,public.mask_email(email) as email,rating,body,created_at
+  from public.feedback where is_published order by created_at desc limit least(greatest(coalesce(p_limit,30),1),100)
+ ) f;
+$$;
+revoke all on function public.list_feedback(integer) from public;
+grant execute on function public.list_feedback(integer) to anon,authenticated;
+grant select,update,delete on public.feedback to authenticated;
 notify pgrst, 'reload schema';
 commit;
