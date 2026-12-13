@@ -205,6 +205,20 @@ drop policy if exists "Admins manage feedback" on public.feedback;
 create policy "Admins manage feedback" on public.feedback for all to authenticated
  using ((auth.jwt()->'app_metadata'->>'role')='admin')
  with check ((auth.jwt()->'app_metadata'->>'role')='admin');
+-- Like/dislike counters, kept in sync with one vote per browser per review.
+alter table public.feedback add column if not exists likes integer not null default 0;
+alter table public.feedback add column if not exists dislikes integer not null default 0;
+create table if not exists public.feedback_votes (
+ feedback_id uuid not null references public.feedback(id) on delete cascade,
+ voter_hash text not null check(char_length(voter_hash)=64),
+ vote text not null check(vote in ('like','dislike')),
+ created_at timestamptz not null default now(),
+ primary key (feedback_id, voter_hash)
+);
+alter table public.feedback_votes enable row level security;
+drop policy if exists "Admins read feedback votes" on public.feedback_votes;
+create policy "Admins read feedback votes" on public.feedback_votes for select to authenticated
+ using ((auth.jwt()->'app_metadata'->>'role')='admin');
 -- Keeps the local part's first characters and masks the rest, e.g. ducviet@gmail.com -> duc***@gmail.com.
 create or replace function public.mask_email(p_email text,p_keep integer default 3)
 returns text language sql immutable as $$
@@ -233,12 +247,36 @@ grant execute on function public.submit_feedback(text,text,integer,text) to anon
 create or replace function public.list_feedback(p_limit integer default 30)
 returns jsonb language sql stable security definer set search_path=public as $$
  select coalesce(jsonb_agg(row_to_json(f) order by f.created_at desc),'[]'::jsonb) from (
-  select id,name,public.mask_email(email) as email,rating,body,created_at
+  select id,name,public.mask_email(email) as email,rating,body,likes,dislikes,created_at
   from public.feedback where is_published order by created_at desc limit least(greatest(coalesce(p_limit,30),1),100)
  ) f;
 $$;
 revoke all on function public.list_feedback(integer) from public;
 grant execute on function public.list_feedback(integer) to anon,authenticated;
+-- One vote per browser per review; passing an empty vote removes it. Counts are recomputed server-side.
+create or replace function public.vote_feedback(p_feedback_id uuid,p_voter text,p_vote text)
+returns jsonb language plpgsql security definer set search_path=public,extensions as $$
+declare hashed text; v_likes integer; v_dislikes integer;
+begin
+ if p_feedback_id is null or p_voter is null or p_voter !~ '^[a-f0-9]{32,72}$'
+  or p_vote is null or p_vote not in ('like','dislike','') then raise exception 'Invalid vote'; end if;
+ if not exists(select 1 from public.feedback where id=p_feedback_id and is_published) then raise exception 'Review unavailable'; end if;
+ hashed := encode(digest(p_voter,'sha256'),'hex');
+ perform 1 from public.feedback where id=p_feedback_id for update;
+ if p_vote='' then
+  delete from public.feedback_votes where feedback_id=p_feedback_id and voter_hash=hashed;
+ else
+  insert into public.feedback_votes(feedback_id,voter_hash,vote) values(p_feedback_id,hashed,p_vote)
+  on conflict(feedback_id,voter_hash) do update set vote=excluded.vote;
+ end if;
+ select count(*) filter(where vote='like'),count(*) filter(where vote='dislike')
+  into v_likes,v_dislikes from public.feedback_votes where feedback_id=p_feedback_id;
+ update public.feedback set likes=v_likes,dislikes=v_dislikes where id=p_feedback_id;
+ return jsonb_build_object('likes',v_likes,'dislikes',v_dislikes,'vote',p_vote);
+end; $$;
+revoke all on function public.vote_feedback(uuid,text,text) from public;
+grant execute on function public.vote_feedback(uuid,text,text) to anon,authenticated;
+grant select on public.feedback_votes to authenticated;
 grant select,update,delete on public.feedback to authenticated;
 notify pgrst, 'reload schema';
 commit;

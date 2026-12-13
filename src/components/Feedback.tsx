@@ -1,16 +1,36 @@
 import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Star } from 'lucide-react';
+import { Star, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
-type Review = { id: string; name: string; email: string; rating: number; body: string; created_at: string };
+type Review = { id: string; name: string; email: string; rating: number; body: string; likes: number; dislikes: number; created_at: string };
+type Vote = 'like' | 'dislike';
 
 const ratingLabels = ['1 star', '2 stars', '3 stars', '4 stars', '5 stars'];
+const voterKey = 'taxua.feedback.voter';
+const votesKey = 'taxua.feedback.votes';
 
 export function maskEmail(email: string) {
   const [local, domain] = email.split('@');
   if (!local || !domain) return '';
   return `${local.slice(0, 3)}***@${domain}`;
+}
+
+// A random per-browser id keeps one vote per review without collecting personal data.
+export function voterId() {
+  let id = localStorage.getItem(voterKey);
+  if (!id) { id = crypto.randomUUID().replace(/-/g, ''); localStorage.setItem(voterKey, id); }
+  return id;
+}
+
+export function readVotes(): Record<string, Vote> {
+  try { return JSON.parse(localStorage.getItem(votesKey) ?? '{}') as Record<string, Vote>; } catch { return {}; }
+}
+
+export function writeVote(reviewId: string, vote: Vote | '') {
+  const votes = readVotes();
+  if (vote) votes[reviewId] = vote; else delete votes[reviewId];
+  localStorage.setItem(votesKey, JSON.stringify(votes));
 }
 
 export default function Feedback() {
@@ -21,6 +41,7 @@ export default function Feedback() {
   const [hovered, setHovered] = useState(0);
   const [body, setBody] = useState('');
   const [sent, setSent] = useState(false);
+  const [myVotes, setMyVotes] = useState<Record<string, Vote>>(readVotes);
   const form = useRef<HTMLFormElement>(null);
 
   const reviews = useQuery({
@@ -43,6 +64,22 @@ export default function Feedback() {
     },
     onSuccess: () => {
       setSent(true); setName(''); setEmail(''); setRating(0); setBody('');
+      void queryClient.invalidateQueries({ queryKey: ['feedback'] });
+    },
+  });
+
+  const vote = useMutation({
+    mutationFn: async ({ id, choice }: { id: string; choice: Vote }) => {
+      if (!supabase) throw new Error('Not configured');
+      const current = myVotes[id];
+      const next: Vote | '' = current === choice ? '' : choice;
+      const { error } = await supabase.rpc('vote_feedback', { p_feedback_id: id, p_voter: voterId(), p_vote: next });
+      if (error) throw error;
+      return { id, next };
+    },
+    onSuccess: ({ id, next }) => {
+      writeVote(id, next);
+      setMyVotes(readVotes());
       void queryClient.invalidateQueries({ queryKey: ['feedback'] });
     },
   });
@@ -97,6 +134,10 @@ export default function Feedback() {
           <Stars value={review.rating}/>
           <p>{review.body}</p>
           <small>{new Date(review.created_at).toLocaleDateString('en-GB')}</small>
+          <div className="feedback-votes">
+            <button type="button" className={myVotes[review.id] === 'like' ? 'active' : ''} aria-pressed={myVotes[review.id] === 'like'} aria-label="Helpful" disabled={vote.isPending || !supabase} onClick={() => vote.mutate({ id: review.id, choice: 'like' })}><ThumbsUp size={15} aria-hidden="true"/>{review.likes}</button>
+            <button type="button" className={myVotes[review.id] === 'dislike' ? 'active' : ''} aria-pressed={myVotes[review.id] === 'dislike'} aria-label="Not helpful" disabled={vote.isPending || !supabase} onClick={() => vote.mutate({ id: review.id, choice: 'dislike' })}><ThumbsDown size={15} aria-hidden="true"/>{review.dislikes}</button>
+          </div>
         </article>)}
       </div>
     </div>

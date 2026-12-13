@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Star } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
-type Review = { id: string; name: string; email: string; rating: number; body: string; is_published: boolean; created_at: string };
+type Review = { id: string; name: string; email: string; rating: number; body: string; is_published: boolean; likes: number; dislikes: number; created_at: string };
 
 export default function FeedbackInbox() {
   const queryClient = useQueryClient();
@@ -12,7 +12,7 @@ export default function FeedbackInbox() {
     refetchInterval: 30000,
     queryFn: async () => {
       const { data, error } = await supabase!.from('feedback')
-        .select('id,name,email,rating,body,is_published,created_at')
+        .select('id,name,email,rating,body,is_published,likes,dislikes,created_at')
         .order('created_at', { ascending: false }).limit(100);
       if (error) throw error;
       return data as Review[];
@@ -41,6 +41,7 @@ export default function FeedbackInbox() {
       {reviews.data?.map(review => <article key={review.id}>
         <header><strong>{review.name}</strong><span>{review.email}</span><span className="pill">{review.is_published ? 'Đang hiển thị' : 'Đã ẩn'}</span></header>
         <span className="stars" aria-label={`${review.rating} trên 5 sao`}>{[1, 2, 3, 4, 5].map(n => <Star key={n} size={16} className={n <= review.rating ? 'filled' : ''} aria-hidden="true"/>)}</span>
+        <small>{review.likes} lượt thích · {review.dislikes} không thích</small>
         <p>{review.body}</p>
         <small>{new Date(review.created_at).toLocaleString('vi-VN')}</small>
         <div className="checkout-actions">
